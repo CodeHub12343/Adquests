@@ -37,6 +37,8 @@ const config: NextConfig = {
       ],
     },
   ],
+  // The pictures are already small (62 KB at most). Making other sizes of them would cost the server 60 MB of memory.
+  images: { unoptimized: true },
   compiler: { styledComponents: true },
   // Only the test copy's build sets this (`scripts/build-test-copy.mjs`). Every other build checks the types itself.
   typescript: { ignoreBuildErrors: process.env.TYPES_CHECKED === 'yes' },

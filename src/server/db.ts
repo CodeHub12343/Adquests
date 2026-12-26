@@ -26,7 +26,8 @@ const inside = (r: Runner): Db => {
 /** PostgreSQL that runs inside the app, for this computer and for tests. No folder means it's forgotten afterwards. */
 export async function embedded(folder?: string): Promise<Db> {
   const { PGlite } = await import('@electric-sql/pglite');
-  const lite = await PGlite.create(folder);
+  // It sets aside 128 MB for itself unless told otherwise, and a small test server has 512 for everything.
+  const lite = await PGlite.create(folder, { startParams: [...PGlite.defaultStartParams, '-c', 'shared_buffers=16MB'] });
   return {
     ...inside({ query: (sql, values) => lite.query(sql, values), script: (sql) => lite.exec(sql) }),
     tx: (work) => lite.transaction((t) => work(inside({ query: (sql, values) => t.query(sql, values), script: (sql) => t.exec(sql) }))),

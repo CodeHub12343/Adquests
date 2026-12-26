@@ -18,7 +18,7 @@ export const usedBrowser = (db: Db, userId: string, mark: string, now: Date) =>
 
 export const hasProfile = async (db: Db, userId: string) => (await db.query('select 1 from profiles where user_id = $1', [userId])).length > 0;
 
-/** (555) 010-0142 for the US, +234… for anywhere else. */
+/** (555) 010-0142 for the US, +44… for anywhere else. */
 export const showPhone = (digits: string) => (/^1\d{10}$/.test(digits) ? `(${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}` : `+${digits}`);
 
 type Row = {
