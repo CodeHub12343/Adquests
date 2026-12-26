@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { steps } from './schema';
 
@@ -131,6 +131,15 @@ export async function oneKindOfMoney(db: Db) {
   if (odd && !live && process.env.DATABASE_URL) throw new Error('This database has other payments in it, so it can’t be used with a test key. Use a separate one for testing.');
 }
 
+/** Starts from the empty database the build made, if there is one. Copied to one side first, so a copy that's cut short is never used. */
+export function startFrom(ready: string, to: string) {
+  if (existsSync(to) || !existsSync(ready)) return;
+  const half = `${to}-copying`;
+  rmSync(half, { recursive: true, force: true });
+  cpSync(ready, half, { recursive: true });
+  renameSync(half, to);
+}
+
 async function open(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (!url && process.env.NODE_ENV === 'production' && process.env.PAYMENOW_DEMO !== 'on') throw new Error('Set DATABASE_URL to the hosted PostgreSQL database.');
@@ -140,7 +149,9 @@ async function open(): Promise<Db> {
     const folder = dataFolder();
     mkdirSync(folder, { recursive: true });
     claim(folder);
-    db = await embedded(path.join(folder, 'postgres'));
+    const home = path.join(folder, 'postgres');
+    startFrom(path.join(/*turbopackIgnore: true*/ process.cwd(), '.ready-db'), home);
+    db = await embedded(home);
   }
   await migrate(db);
   await oneKindOfMoney(db);

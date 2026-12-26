@@ -8,6 +8,7 @@ next-env.d.ts
 .DS_Store
 # The local database and its secret. Never share these.
 .data*
+.ready-db
 # Planning notes, kept on this computer
 BUILD-PLAN.md
 LAUNCH.md

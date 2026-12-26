@@ -32,6 +32,18 @@ npm run build
 
 Copy `.env.example` to `.env.local`. Every setting is explained in that file. Never commit the filled-in copy.
 
+## Put a test copy online
+
+For showing the app to someone, with sample people and practice money. On Render, as a Node web service:
+
+- Build command: `npm ci --include=dev && npm run build:test-copy`
+- Start command: `npm start`
+- Health check path: `/api/health`
+- `PAYMENOW_DEMO=on`, `PAYMENOW_SITE_PASSWORD`, `TZ=America/New_York` and `NODE_OPTIONS=--max-old-space-size=256`
+- With a disk, mount it at `/var/data` and set `PAYMENOW_DATA=/var/data/adquests`. Without one, everything starts again whenever it restarts
+
+Leave `DATABASE_URL` empty. It stays shut until the password is set, and it isn't for real people or real money.
+
 ## Where things are
 
 - `src/app`: pages and API routes

@@ -1,10 +1,16 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { atTheDoor, guarded } from '@/server/door';
 
 /**
  * Only scripts we sent can run on our pages, and pages can only talk to us. So even if someone found a way to put their
  * own code on a page, it wouldn't start, and it would have nowhere to send anything.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  const stopped = await atTheDoor(request);
+  if (stopped) return stopped;
+  // An uploaded file has a stricter policy of its own, and the API sends no pages.
+  if (request.nextUrl.pathname.startsWith('/api/')) return NextResponse.next();
+
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const editing = process.env.NODE_ENV === 'development';
   const policy = [
@@ -26,8 +32,9 @@ export function proxy(request: NextRequest) {
   headers.set('content-security-policy', policy);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set('content-security-policy', policy);
+  if (guarded()) response.headers.set('x-robots-tag', 'noindex, nofollow');
   return response;
 }
 
-// Files and the API don't run scripts, and an uploaded file has a stricter policy of its own.
-export const config = { matcher: ['/((?!api/|_next/static|_next/image|art/|.*\\.(?:webp|png|svg|ico|woff2)$).*)'] };
+// Pictures and scripts are the same for everyone, so they're never stopped.
+export const config = { matcher: ['/((?!_next/static|_next/image|art/|.*\\.(?:webp|png|svg|ico|woff2)$).*)'] };

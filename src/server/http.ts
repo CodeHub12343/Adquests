@@ -11,6 +11,7 @@ import { slowDown } from './pace';
 import { Refused, type Body } from './refused';
 import { hashIp, hashMark, hashToken, newToken } from './secrets';
 import { personQuiet, readSession, readStaffSession, staffMost, type Session } from './sessions';
+import { visitorIp } from './visitor';
 
 // The __Host- prefix makes browsers refuse the cookie unless it's https and only for this exact site. Demo mode has no https.
 const safe = () => !isDemo();
@@ -48,11 +49,7 @@ export async function needStaff(db: Db, now: Date, active = true): Promise<strin
   return id;
 }
 
-/** The last address in the list is the one our own host added. Anything before it could be made up. */
-export async function fromIp(): Promise<string> {
-  const chain = (await headers()).get('x-forwarded-for')?.split(',') ?? [];
-  return hashIp(chain.at(-1)?.trim() || 'unknown');
-}
+export const fromIp = async () => hashIp(visitorIp(await headers()) ?? 'unknown');
 
 export const agentOf = (req: Request) => (req.headers.get('user-agent') ?? '').slice(0, 300);
 
@@ -99,7 +96,7 @@ async function inTurn() {
   const now = Date.now();
   const token = (await personToken()) ?? (await staffToken());
   // With no address there's no host in front of us, so everyone would look like one person.
-  const from = (await headers()).get('x-forwarded-for') ? await fromIp() : null;
+  const from = visitorIp(await headers()) ? await fromIp() : null;
   if ((token && !slowDown(`who:${hashToken(token)}`, 300, now)) || (from && !slowDown(`from:${from}`, 1200, now))) throw new Refused(429, 'That’s a lot at once. Wait a minute and try again.');
 }
 

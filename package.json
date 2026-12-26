@@ -9,6 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "build:test-copy": "next build && node scripts/ready-db.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run"
   },
