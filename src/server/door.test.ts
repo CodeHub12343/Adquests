@@ -22,14 +22,10 @@ describe('one password for the whole site', () => {
     vi.stubEnv('PAYMENOW_SITE_PASSWORD', '');
     expect(await ask('/admin')).toBeNull();
   });
-  it('stays shut on Render when a test copy has no password', async () => {
+  it('is off online too, when the password is missing or only spaces', async () => {
     vi.stubEnv('PAYMENOW_SITE_PASSWORD', ' ');
     vi.stubEnv('RENDER', 'true');
-    expect((await ask('/samples'))!.status).toBe(503);
-    expect((await ask('/api/samples'))!.status).toBe(503);
-    expect(await ask('/api/health')).toBeNull();
-    vi.stubEnv('DATABASE_URL', 'postgres://real');
-    expect(await ask('/')).toBeNull();
+    for (const path of ['/', '/samples', '/api/samples']) expect(await ask(path)).toBeNull();
   });
   it('stops pages and the API, but not the health check or the payment company', async () => {
     const page = await ask('/admin?a=1');

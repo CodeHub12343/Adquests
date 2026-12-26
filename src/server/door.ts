@@ -4,15 +4,14 @@ import { slowDown } from './pace';
 import { visitorIp } from './visitor';
 
 /**
- * One password for the whole site, for showing a test copy to a client. It's off unless PAYMENOW_SITE_PASSWORD is set.
- * A test copy shows staff codes on the screen, so one that's online without a password stays shut instead of open.
+ * One password for the whole site, for a copy that only a few people should see. It's off unless PAYMENOW_SITE_PASSWORD
+ * is set. A test copy without one is open to anyone with its address, staff pages included.
  */
 const cookie = 'paymenow-door';
 const enter = '/enter';
 const days = 14;
 
 const password = () => process.env.PAYMENOW_SITE_PASSWORD?.trim() ?? '';
-const shut = () => !password() && !!process.env.RENDER && !process.env.DATABASE_URL;
 
 const same = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 /** What a browser keeps. It ends after two weeks, or as soon as the password changes. */
@@ -44,7 +43,7 @@ h1{margin:28px 0 8px;font-size:40px;line-height:1.05;letter-spacing:-.03em;font-
 label{font-weight:600}input[type=password]{width:100%;height:54px;padding:0 18px;border:2px solid #5E9A86;border-radius:16px;background:#062B22;color:#fff;font:inherit}
 input[aria-invalid]{border-color:#FF7D5A}button{height:54px;border:0;border-radius:27px;background:#FFC533;color:#0B211A;font:inherit;font-weight:700;cursor:pointer}
 input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}.t{color:#FFB39E}</style></head><body><main><div class="b">Ad<i>Quests</i></div>
-<h1>${shut() ? 'Not open yet' : 'Private preview'}</h1><p>${shut() ? 'This test copy needs a password before anyone can see it. Set PAYMENOW_SITE_PASSWORD on the host.' : 'Type the password you were given to look around. The people and money inside are samples.'}</p>${shut() ? '' : form}</main></body></html>`;
+<h1>Private preview</h1><p>Type the password you were given to look around.</p>${form}</main></body></html>`;
   return new Response(html, {
     status,
     headers: { ...base, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" },
@@ -66,7 +65,7 @@ async function knock(req: Request, now: number) {
   return sendTo(req, to, { 'set-cookie': `${cookie}=${seal(now + life * 1000)}; Path=/; Max-Age=${life}; HttpOnly; SameSite=Lax${https ? '; Secure' : ''}` });
 }
 
-export const guarded = () => !!password() || shut();
+export const guarded = () => !!password();
 
 /** What to answer instead of the page, or null when they may go on. */
 export async function atTheDoor(req: Request, now = Date.now()): Promise<Response | null> {
@@ -74,7 +73,6 @@ export async function atTheDoor(req: Request, now = Date.now()): Promise<Respons
   const { pathname, search } = new URL(req.url);
   // The host asks whether we're up, and the payment company proves who it is by itself.
   if (pathname === '/api/health' || pathname.startsWith('/api/webhooks/')) return null;
-  if (shut()) return pathname.startsWith('/api/') ? Response.json({ message: 'This copy isn’t open yet.' }, { status: 503, headers: base }) : page('/', '', 503);
   if (pathname === enter && req.method === 'POST') return knock(req, now);
   if (mayPass(cookieIn(req), now)) return pathname === enter ? sendTo(req, '/') : null;
   if (pathname.startsWith('/api/')) return Response.json({ message: 'Reload the page and type the password again.' }, { status: 401, headers: base });

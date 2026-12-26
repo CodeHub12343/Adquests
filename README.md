@@ -39,10 +39,10 @@ For showing the app to someone, with sample people and practice money. On Render
 - Build command: `npm ci --include=dev && npm run build:test-copy`
 - Start command: `npm start`
 - Health check path: `/api/health`
-- `PAYMENOW_DEMO=on`, `PAYMENOW_SITE_PASSWORD`, `TZ=America/New_York` and `NODE_OPTIONS=--max-old-space-size=256`
+- `PAYMENOW_DEMO=on`, `TZ=America/New_York` and `NODE_OPTIONS=--max-old-space-size=256`
 - With a disk, mount it at `/var/data` and set `PAYMENOW_DATA=/var/data/adquests`. Without one, everything starts again whenever it restarts
 
-Leave `DATABASE_URL` empty. It stays shut until the password is set, and it isn't for real people or real money.
+Leave `DATABASE_URL` empty. Anyone with the address can open every page, the admin center included. To stop that, set `PAYMENOW_SITE_PASSWORD`. It isn't for real people or real money.
 
 ## Where things are
 

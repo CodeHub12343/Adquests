@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isDemo } from '@/server/demo';
 import { atTheDoor, guarded } from '@/server/door';
 
 /**
@@ -32,7 +33,8 @@ export async function proxy(request: NextRequest) {
   headers.set('content-security-policy', policy);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set('content-security-policy', policy);
-  if (guarded()) response.headers.set('x-robots-tag', 'noindex, nofollow');
+  // Search engines shouldn't list a private copy, or one full of made-up people and money.
+  if (guarded() || isDemo()) response.headers.set('x-robots-tag', 'noindex, nofollow');
   return response;
 }
 
