@@ -38,6 +38,8 @@ const config: NextConfig = {
     },
   ],
   compiler: { styledComponents: true },
+  // Only the test copy's build sets this (`scripts/build-test-copy.mjs`). Every other build checks the types itself.
+  typescript: { ignoreBuildErrors: process.env.TYPES_CHECKED === 'yes' },
   turbopack: { root: __dirname },
 };
 
